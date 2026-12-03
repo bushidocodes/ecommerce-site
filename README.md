@@ -33,7 +33,7 @@ pnpm start
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `SESSION_SECRET` | **yes** | — | Secret key used to sign the session cookie |
+| `SESSION_SECRET` | **yes** | — | Secret key used to sign the session cookie. `start-preview.ts` (the editor preview launcher) generates a random one per run if it is unset |
 | `DATABASE_URL` | no | `postgres://localhost:5432/cookie-monsters` | PostgreSQL connection string |
 | `DATABASE_NAME` | no | `cookie-monsters` | Database name (overrides the name in `DATABASE_URL`) |
 | `PORT` | no | `1337` | HTTP port |

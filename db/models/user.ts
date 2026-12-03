@@ -123,11 +123,15 @@ User.prototype.toJSON = function (this: UserInstance) {
   return bcrypt.compare(plaintext, this.password_digest ?? '');
 };
 
+// Work factor for new hashes. The cost is stored inside each bcrypt hash, so existing
+// cost-10 hashes keep verifying; only newly set passwords use this value.
+export const BCRYPT_ROUNDS = 12;
+
 async function setEmailAndPassword(user: UserInstance): Promise<void> {
   if (user.email) user.email = user.email.toLowerCase();
   const password = user.password;
   if (!password) return;
-  user.set('password_digest', await bcrypt.hash(password, 10));
+  user.set('password_digest', await bcrypt.hash(password, BCRYPT_ROUNDS));
 }
 
 export default User;

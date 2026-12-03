@@ -1,7 +1,13 @@
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'module';
 
+// No hardcoded secret: if SESSION_SECRET isn't set, use a random one for this process only.
+// Sessions won't survive a restart; set SESSION_SECRET in .env to keep them.
 if (!process.env.SESSION_SECRET) {
-  process.env.SESSION_SECRET = 'dev-preview-secret';
+  process.env.SESSION_SECRET = randomBytes(32).toString('hex');
+  console.warn(
+    'SESSION_SECRET is not set; using a random per-process secret for this preview.'
+  );
 }
 
 // Dynamic import ensures SESSION_SECRET is set before the server module loads.

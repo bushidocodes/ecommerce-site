@@ -1,5 +1,6 @@
+import bcrypt from 'bcryptjs';
 import db from '../../db/index.js';
-import User from './user.js';
+import User, { BCRYPT_ROUNDS } from './user.js';
 
 describe('User', () => {
   beforeAll(() => db.didSync);
@@ -41,6 +42,23 @@ describe('User', () => {
     it("resolves false if the password doesn't match", async () => {
       const user = await User.create({ name: 'dude', password: 'ok' });
       expect(await user.authenticate('not ok')).toBe(false);
+    });
+  });
+
+  describe('password hashing cost', () => {
+    it('hashes new passwords with the configured bcrypt cost', async () => {
+      const user = await User.create({ name: 'dude', password: 'ok' });
+      expect(bcrypt.getRounds(user.password_digest as string)).toBe(
+        BCRYPT_ROUNDS
+      );
+      expect(BCRYPT_ROUNDS).toBeGreaterThanOrEqual(12);
+    });
+
+    it('still verifies an older cost-10 hash', async () => {
+      const user = await User.create({ name: 'dude', password: 'ok' });
+      user.set('password_digest', await bcrypt.hash('ok', 10));
+      expect(await user.authenticate('ok')).toBe(true);
+      expect(await user.authenticate('nope')).toBe(false);
     });
   });
 });
